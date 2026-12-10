@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pregúntale al Código</title>
+<style>
+  :root { --bg:#f7f6f2; --fg:#1d1d1b; --muted:#66655f; --line:#d9d6cc; --accent:#0b5d4b; --card:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#171716; --fg:#ecebe6; --muted:#a3a19a; --line:#34332f; --accent:#5ccfb0; --card:#201f1d; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:760px; margin:0 auto; padding:32px 18px 64px; }
+  h1 { font-size:1.7rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  form { display:flex; gap:8px; }
+  input { flex:1; font:inherit; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); }
+  button { font:inherit; padding:12px 18px; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  @media (prefers-color-scheme: dark) { button { color:#0d1f1a; } }
+  .ej { margin:10px 0 24px; display:flex; flex-wrap:wrap; gap:6px; }
+  .ej button { background:transparent; color:var(--accent); border:1px solid var(--line); padding:6px 10px; font-size:.9rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+  .cita { font-weight:600; color:var(--accent); }
+  .sec { color:var(--muted); font-size:.85rem; }
+  .resp { white-space:pre-wrap; }
+  details summary { cursor:pointer; color:var(--muted); }
+  details pre { white-space:pre-wrap; font:inherit; margin:8px 0 0; }
+  .aviso { color:var(--muted); font-size:.85rem; margin-top:28px; border-top:1px solid var(--line); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pregúntale al Código</h1>
+  <p class="sub">Haz una pregunta sobre el Código del Trabajo de Chile. La respuesta es el texto del artículo, con su número.</p>
+  <form id="f">
+    <input id="q" autocomplete="off" placeholder="¿Cuántos días de vacaciones me corresponden?" required>
+    <button>Preguntar</button>
+  </form>
+  <div class="ej" id="ej"></div>
+  <div id="out"></div>
+  <p class="aviso">Esto no es asesoría legal. Muestra el texto de la ley según la versión indicada; para un caso concreto, consulta a la Dirección del Trabajo o a un abogado. <span id="ver"></span></p>
+</main>
+<script>
+const ejemplos = ["¿Cuántos días de vacaciones me corresponden?", "¿Cómo me tienen que avisar que me despiden?", "¿Con qué recargo se pagan las horas extra?", "¿Me pueden despedir si estoy embarazada?"];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+for (const e of ejemplos) { const b = document.createElement("button"); b.type = "button"; b.textContent = e; b.onclick = () => { $("q").value = e; preguntar(); }; $("ej").appendChild(b); }
+fetch("/api/info").then(r => r.json()).then(i => { $("ver").textContent = `Texto: ${i.titulo || i.fuente || ""}${i.fechaVersion ? ", versión " + i.fechaVersion : ""} (${i.articulos} artículos).`; });
+async function preguntar() {
+  const q = $("q").value.trim(); if (!q) return;
+  $("out").innerHTML = "<p class='sec'>Buscando…</p>";
+  const r = await (await fetch("/api/preguntar?q=" + encodeURIComponent(q))).json();
+  if (!r.respuesta) { $("out").innerHTML = "<div class='card'>No encontré un artículo para esa pregunta. Prueba con otras palabras.</div>"; return; }
+  let h = `<div class="card"><div class="cita">${esc(r.cita)}</div><div class="sec">${esc(r.fuentes[0].seccion)}</div><p class="resp">${esc(r.respuesta)}</p>
+    <details><summary>Artículo completo</summary><pre>${esc(r.fuentes[0].texto)}</pre></details></div>`;
+  if (r.fuentes.length > 1) {
+    h += "<p class='sec'>También puede servir:</p>";
+    for (const s of r.fuentes.slice(1)) h += `<div class="card"><details><summary><span class="cita">${esc(s.articulo)}</span> <span class="sec">${esc(s.seccion)}</span></summary><pre>${esc(s.texto)}</pre></details></div>`;
+  }
+  $("out").innerHTML = h;
+}
+$("f").onsubmit = (e) => { e.preventDefault(); preguntar(); };
+</script>
+</body>
+</html>
