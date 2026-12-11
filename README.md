@@ -28,8 +28,22 @@ Ask a question about Chile's labor code (Código del Trabajo) in everyday Spanis
 `eval/preguntas.jsonl` holds questions written the way a worker would ask them, each with the article that answers it and a few words that article must contain. `scripts/evaluate.py` first checks those words against the indexed text (so a wrong label is reported, not counted as a miss), then measures how often the expected article comes first (top 1) or within the first three (top 3).
 
 <!-- eval:start -->
-Not measured yet. Run `python scripts/fetch_law.py`, `python scripts/build_index.py`, then `python scripts/evaluate.py --write-readme`.
+Measured on 43 questions whose expected article was confirmed in the indexed text (49 in the file; 6 set aside, listed by `scripts/evaluate.py`).
+Law text: FIJA EL TEXTO REFUNDIDO, COORDINADO Y SISTEMATIZADO DEL CODIGO DEL TRABAJO codigo_del_trabajo.xml, version date 2026-07-23.
+
+| Retrieval | Correct article first (top 1) | Correct article in first 3 (top 3) | Median time per question |
+|---|---|---|---|
+| BM25 + everyday-words table | 17/43 (39.5%) | 27/43 (62.8%) | 0.36 ms |
+| BM25 only | 11/43 (25.6%) | 22/43 (51.2%) | 0.25 ms |
 <!-- eval:end -->
+
+Measured on a laptop on 2026-12-11 with the law as downloaded from LeyChile that day (737 articles). In plain words:
+the right article comes first a bit more than one time in three, and is among the three shown a bit less than two
+times in three. Six of the 49 questions were set aside because the words their label expects were not found in that
+article of the downloaded text; their labels need checking. `python tools/see_it_run.py` repeats all of it in Docker
+and then asks the page in Chrome (8 of 8, the vacation question answered with Art. 67).
+
+![The vacation question answered with Art. 67](docs/vacaciones.png)
 
 The everyday-words table was written alongside the questions, so the "with table" row may be higher than it would be on questions nobody has seen.
 
