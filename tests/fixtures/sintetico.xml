@@ -14,7 +14,9 @@ DEL CONTRATO DE PRUEBA</Texto>
 Del feriado de prueba</Texto>
           <EstructurasFuncionales>
             <EstructuraFuncional idParte="3" tipoParte="Artículo">
-              <Texto>Art. 1°. Texto de prueba: la persona de prueba tiene un descanso anual de prueba de varios días hábiles.</Texto>
+              <Texto>Art. 1°. Texto de prueba: la persona de prueba tiene un                 L. 99.999
+descanso anual de prueba de varios días hábiles.                   ART. PRIMERO
+                                                                    Art. 1º Nº 1</Texto>
             </EstructuraFuncional>
             <EstructuraFuncional idParte="4" tipoParte="Artículo">
               <Texto>Art. 2° bis.- Texto de prueba: la jornada de prueba no supera cierta cantidad de horas semanales.

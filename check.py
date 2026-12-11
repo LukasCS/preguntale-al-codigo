@@ -51,6 +51,9 @@ check("XML parse finds 4 articles", len(xml_arts) == 4, str([a["id"] for a in xm
 check("XML and text give the same ids", [a["id"] for a in xml_arts] == [a["id"] for a in txt_arts])
 check("article ids normalized", [a["id"] for a in xml_arts] == ["1", "2 bis", "3-a", "t1"])
 check("version date read", meta.get("fechaVersion") == "2000-01-01")
+art1 = xml_arts[0]["text"]
+check("margin notes (law and article references in the right column) are not part of the article text",
+      not any(n in art1 for n in ("99.999", "PRIMERO", "Nº 1")) and art1.endswith("días hábiles."), art1)
 
 with tempfile.TemporaryDirectory() as tmp:
     build(xml_arts, meta, tmp)

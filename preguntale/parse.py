@@ -60,8 +60,25 @@ def _header(text: str):
     return normalize_id(raw_id), re.sub(r"\s+", " ", m.group("label")).strip(), m.end()
 
 
+# LeyChile's text keeps the margin notes of the printed code (the law and article a passage comes from, such as
+# "L. 18.620" or "Art. 1º Nº 25") in a column on the right: after a run of 6 or more spaces at the end of a line,
+# or alone on an indented line. Inside the text itself spaces run 2 to 4 at most (measured on the whole code,
+# 2026-12-11), so a run of 6 or more is never part of a sentence.
+_NOTE_AFTER_TEXT = re.compile(r"(\S) {6,}\S.*$")
+_NOTE_ALONE = re.compile(r"^ {12,}(?:L\.|Ley|LEY|Art\.|ART\.|N[º°o]|D\.?F\.?L|D\.?L\.|DL|DFL|letra|Inciso|inciso)\S*.*$")
+
+
+def _drop_margin_notes(text: str) -> str:
+    lines = []
+    for line in text.split("\n"):
+        if _NOTE_ALONE.match(line):
+            continue
+        lines.append(_NOTE_AFTER_TEXT.sub(r"\1", line))
+    return "\n".join(lines)
+
+
 def _clean(text: str) -> str:
-    text = text.replace("\r", "")
+    text = _drop_margin_notes(text.replace("\r", ""))
     text = re.sub(r"[ \t ]+", " ", text)
     text = re.sub(r"\n\s*\n+", "\n\n", text)
     return text.strip()

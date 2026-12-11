@@ -33,15 +33,21 @@ Law text: FIJA EL TEXTO REFUNDIDO, COORDINADO Y SISTEMATIZADO DEL CODIGO DEL TRA
 
 | Retrieval | Correct article first (top 1) | Correct article in first 3 (top 3) | Median time per question |
 |---|---|---|---|
-| BM25 + everyday-words table | 17/43 (39.5%) | 27/43 (62.8%) | 0.36 ms |
-| BM25 only | 11/43 (25.6%) | 22/43 (51.2%) | 0.25 ms |
+| BM25 + everyday-words table | 19/43 (44.2%) | 28/43 (65.1%) | 0.36 ms |
+| BM25 only | 12/43 (27.9%) | 22/43 (51.2%) | 0.26 ms |
 <!-- eval:end -->
 
 Measured on a laptop on 2026-12-11 with the law as downloaded from LeyChile that day (737 articles). In plain words:
-the right article comes first a bit more than one time in three, and is among the three shown a bit less than two
-times in three. Six of the 49 questions were set aside because the words their label expects were not found in that
-article of the downloaded text; their labels need checking. `python tools/see_it_run.py` repeats all of it in Docker
-and then asks the page in Chrome (8 of 8, the vacation question answered with Art. 67).
+the right article comes first a bit less than one time in two, and is among the three shown about two times in three.
+Six of the 49 questions were set aside because the words their label expects were not found in that article of the
+downloaded text; their labels need checking. `python tools/see_it_run.py` repeats all of it in Docker and then asks
+the page in Chrome (9 of 9, the vacation question answered with Art. 67).
+
+The first run on the real law showed a parsing bug: LeyChile's text keeps the printed code's margin notes (the law
+and article a passage comes from, such as `L. 18.620` or `Art. 1º Nº 25`) in a right-hand column, and they ended up
+inside the quoted article, line by line. `preguntale/parse.py` now drops them: they stand after a run of 6 or more
+spaces, while the text itself never has more than 4 in a row. With the notes out of the index, the "with table" row
+went from 17 to 19 questions right first (27 to 28 in the first three).
 
 ![The vacation question answered with Art. 67](docs/vacaciones.png)
 

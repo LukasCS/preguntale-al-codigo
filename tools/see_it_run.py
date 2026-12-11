@@ -96,7 +96,10 @@ def main():
             page.wait_for_timeout(300)
             cita = page.locator("#out .cita").first.inner_text()
             check("the vacation question cites Art. 67, as in the README", re.search(r"Art\.?\s*67\b", cita) is not None, cita)
-            page.screenshot(path=ROOT / "docs" / "vacaciones.png", full_page=True)
+            answer = page.locator("#out .resp").first.inner_text()
+            check("the answer is the article's text without LeyChile's margin notes", "18.620" not in answer and "PRIMERO" not in answer
+                  and "quince días" in " ".join(answer.split()), " ".join(answer.split())[:160])
+            page.screenshot(path=ROOT / "docs" / "vacaciones.png")
             check("no script errors", not problems, "; ".join(problems))
             browser.close()
     finally:
