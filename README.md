@@ -1,5 +1,11 @@
 # Pregúntale al Código
 
+**See it: https://lukascs.github.io/preguntale-al-codigo/** (runs in your browser: this repository's Python code and
+its index of the 737 articles run in the tab with Pyodide. No server. `tools/check_pages.py` asks the 49 test
+questions and 5 more there and in Python, and requires the same answers.)
+
+![The browser page answering the vacation question with Art. 67](docs/page.png)
+
 Ask a question about Chile's labor code (Código del Trabajo) in everyday Spanish and get back the article that answers it, quoted word for word with its number.
 
 > Esto no es asesoría legal. The app shows the text of the law as of the version date below. For a real case, ask the Dirección del Trabajo or a lawyer.

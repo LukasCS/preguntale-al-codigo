@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pregúntale al Código: el Código del Trabajo, buscado en tu navegador</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin:0; background:#fafaf7; color:#1d1d1b; font:16px/1.55 Georgia, "Times New Roman", serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px; }
+  h1 { margin: 0 0 4px; font: 700 1.7rem system-ui, sans-serif; }
+  h2 { font: 600 1.05rem system-ui, sans-serif; margin: 22px 0 6px; }
+  .note { font: 14px/1.5 system-ui, sans-serif; color:#555; }
+  .warn { background:#fff4d6; border-left: 4px solid #d9a400; padding: 8px 12px; font: 14px system-ui, sans-serif; }
+  form { display:flex; gap: 8px; margin: 14px 0 6px; }
+  input { flex:1; font: 17px system-ui, sans-serif; padding: 9px 10px; border:1px solid #bbb; border-radius: 6px; }
+  button { font: 15px system-ui, sans-serif; padding: 8px 14px; border-radius: 6px; border:1px solid #888; background:#fff; cursor:pointer; }
+  button.primary { background:#1f5f99; color:#fff; border-color:#1f5f99; }
+  button:disabled { opacity: .5; }
+  .examples button { font-size: 13px; padding: 4px 9px; margin: 2px; }
+  .cita { font: 700 1.1rem system-ui, sans-serif; color:#1f5f99; }
+  blockquote { margin: 8px 0; padding: 8px 14px; background:#fff; border-left: 4px solid #1f5f99; white-space: pre-wrap; }
+  details { margin: 8px 0; }
+  details pre { white-space: pre-wrap; font: 14px/1.5 Georgia, serif; background:#fff; padding: 10px; border:1px solid #ddd; }
+  #status { font: 14px system-ui, sans-serif; color:#555; }
+  img { max-width: 100%; border: 1px solid #ccc; }
+  code { font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pregúntale al Código</h1>
+  <p class="note">Ask a question about Chile's labour code in everyday Spanish; get back the article that answers it,
+    quoted word for word. This page runs the project's own Python code (<code>preguntale/engine.py</code>,
+    <code>expand.py</code>, <code>parse.py</code>, unchanged) and its BM25 index of the 737 articles inside your tab with
+    <a href="https://pyodide.org">Pyodide</a> (Python compiled to WebAssembly). No server and no language model.
+    <a href="https://github.com/LukasCS/preguntale-al-codigo">Source code</a>.</p>
+  <p class="warn">Esto no es asesoría legal. Texto de la ley según la versión <b id="version">...</b> publicada por la
+    Biblioteca del Congreso Nacional (LeyChile, idNorma 207436). Para un caso real, consulte a la Dirección del Trabajo o a un abogado.</p>
+  <p id="status">Starting Python in the tab (about 15 MB the first time)...</p>
+
+  <form id="f">
+    <input id="q" placeholder="¿Cuántos días de vacaciones me corresponden?" aria-label="Pregunta" disabled>
+    <button class="primary" id="ask" disabled>Preguntar</button>
+  </form>
+  <div class="examples" id="examples"></div>
+
+  <div id="answer" aria-live="polite"></div>
+
+  <h2>How it works, and how this page was checked</h2>
+  <p class="note">The question gets the code's own words added next to everyday ones (<code>vacaciones</code> &rarr;
+    <code>feriado</code>, <code>sueldo</code> &rarr; <code>remuneración</code>), accents are folded, and BM25 with a Spanish
+    stemmer ranks the 737 articles. The answer is the top article's own text, its best-matching paragraph first.
+    Two packages of the original cannot be loaded in a browser: PyStemmer (a C extension) is replaced by
+    <code>snowballstemmer</code> 2.2.0, the pure-Python build of the same Snowball stemmers, and the small part of
+    LlamaIndex's BM25 retriever that answers a question is copied into <code>web/pyodide_shims.py</code>.
+    <code>tools/check_pages.py</code> asks all questions of <code>eval/preguntas.jsonl</code> here and in Python with the
+    real packages, and requires the same articles, scores and quoted paragraphs, before every publish.</p>
+  <p class="note">Accuracy, from the README: the right article comes first for 19 of 43 test questions and is among the
+    three shown for 28 of 43.</p>
+
+  <h2>Pictures</h2>
+  <p><img src="page.png" alt="This page answering the vacation question with Article 67."></p>
+  <p><img src="vacaciones.png" alt="The original web page of the project (app.py) answering the vacation question with Art. 67."></p>
+  <p class="note">The first picture is this page, taken by <code>tools/check_pages.py</code> in Chrome; the second is the
+    project's own server page (<code>app.py</code>) from <code>tools/see_it_run.py</code>.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const FILES = ["py/pyodide_shims.py", "py/preguntale/__init__.py", "py/preguntale/engine.py", "py/preguntale/expand.py",
+  "py/preguntale/parse.py", "index/articulos.json", "index/bm25/corpus.jsonl", "index/bm25/corpus.mmindex.json",
+  "index/bm25/data.csc.index.npy", "index/bm25/indices.csc.index.npy", "index/bm25/indptr.csc.index.npy",
+  "index/bm25/params.index.json", "index/bm25/retriever.json", "index/bm25/vocab.index.json"];
+const EXAMPLES = ["¿Cuántos días de vacaciones me corresponden?", "¿Cuántas horas extra puedo trabajar?",
+  "¿Me pueden despedir estando embarazada?", "¿Cuánto dura el permiso postnatal?", "¿Qué pasa si no me pagan el sueldo?"];
+let py;
+
+async function start() {
+  const t0 = performance.now();
+  py = await loadPyodide();
+  $("status").textContent = "Loading numpy, bm25s 0.3.17 and snowballstemmer 2.2.0...";
+  await py.loadPackage(["numpy", "micropip"]);
+  await py.pyimport("micropip").install(["bm25s==0.3.17", "snowballstemmer==2.2.0"]);
+  $("status").textContent = "Loading the index of the 737 articles...";
+  py.FS.mkdirTree("/app/py/preguntale");
+  py.FS.mkdirTree("/app/index/bm25");
+  await Promise.all(FILES.map(async (f) => {
+    const r = await fetch(f);
+    if (!r.ok) throw new Error("could not load " + f);
+    py.FS.writeFile("/app/" + f, new Uint8Array(await r.arrayBuffer()));
+  }));
+  py.runPython(`
+import os, sys, json, time
+os.environ["DISABLE_TQDM"] = "1"
+sys.path.insert(0, "/app/py")
+import pyodide_shims
+pyodide_shims.install()
+from preguntale.engine import Codigo
+codigo = Codigo("/app/index")
+
+def preguntar(q):
+    t = time.perf_counter()
+    a = codigo.answer(q)
+    a["ms"] = round((time.perf_counter() - t) * 1000, 2)
+    return json.dumps(a, ensure_ascii=False)
+`);
+  const meta = JSON.parse(py.runPython("json.dumps(codigo.meta, ensure_ascii=False)"));
+  $("version").textContent = meta.fechaVersion;
+  $("status").textContent = `Ready in ${((performance.now() - t0) / 1000).toFixed(1)} s: Python ${py.runPython("import sys; sys.version.split()[0]")} in the tab, ${py.runPython("len(codigo.articles)")} articles, law version ${meta.fechaVersion}.`;
+  $("q").disabled = $("ask").disabled = false;
+  for (const e of EXAMPLES) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = e;
+    b.onclick = () => { $("q").value = e; ask(); };
+    $("examples").append(b);
+  }
+  window.pqReady = true;
+}
+
+window.preguntar = (q) => JSON.parse(py.globals.get("preguntar")(q));   // used by tools/check_pages.py
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+function ask() {
+  const q = $("q").value.trim();
+  if (!q) return;
+  const a = window.preguntar(q);
+  const box = $("answer"); box.innerHTML = "";
+  if (!a.respuesta) { box.append(el("p", "note", "No article matches these words. Try other words.")); return; }
+  box.append(el("p", "cita", a.cita));
+  box.append(el("blockquote", "", a.respuesta));
+  const top = a.fuentes[0];
+  const d = el("details"); d.append(el("summary", "", `The whole ${top.articulo} (${top.seccion || "no section"})`), el("pre", "", top.texto));
+  box.append(d);
+  for (const f of a.fuentes.slice(1)) {
+    const o = el("details"); o.append(el("summary", "", `Also: ${f.articulo}, score ${f.puntaje}`), el("pre", "", f.texto));
+    box.append(o);
+  }
+  box.append(el("p", "note", `Answered in ${a.ms} ms in your tab. Top score ${top.puntaje}.`));
+}
+$("f").onsubmit = (e) => { e.preventDefault(); ask(); };
+start().catch((e) => { $("status").textContent = "Could not start: " + e.message; console.error(e); });
+</script>
+</body>
+</html>
