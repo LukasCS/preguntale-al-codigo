@@ -2,5 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
-index/
+/index/
 docs/py/
+/data/codigo_del_trabajo.xml
+/data/fuente.json
